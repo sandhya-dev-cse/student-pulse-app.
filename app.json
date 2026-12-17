@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "StudentPulse",
+    "slug": "student-pulse",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#04070D"
+    },
+    "android": {
+      "package": "com.studentpulse.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#04070D"
+      },
+      "edgeToEdgeEnabled": true
+    }
+  }
+}

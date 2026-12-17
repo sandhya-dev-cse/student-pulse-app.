@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>StudentPulse — Attendance & Daily Task App</title>
+  <style>
+    :root {
+      --bg: #04070d;
+      --bg-elev: #08101e;
+      --surface: #0c162b;
+      --surface-alt: #111f3b;
+      --border: #1b3158;
+      --glow: #2563eb;
+      --primary: #2563eb;
+      --primary-bright: #3b82f6;
+      --accent: #38bdf8;
+      --text: #f1f5f9;
+      --text-sec: #94a3b8;
+      --muted: #64748b;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --info-bg: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #0a1938 0%, #04070d 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .phone-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar h1 { font-size: 18px; font-weight: 800; }
+    .sub { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+    .content { flex: 1; padding: 16px; overflow-y: auto; padding-bottom: 84px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(0, 8, 20, 0.45);
+    }
+    .card.highlight { border-color: var(--glow); background: var(--surface-alt); }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--accent); cursor: pointer; font-size: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { border-color: var(--primary-bright); }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: none;
+    }
+    .b-success { background: var(--success-bg); color: var(--success); }
+    .b-danger { background: var(--danger-bg); color: var(--danger); }
+    .b-warning { background: var(--warning-bg); color: var(--warning); }
+    .b-info { background: var(--info-bg); color: var(--accent); }
+    .b-muted { background: rgba(148, 163, 184, 0.14); color: var(--text-sec); }
+
+    .hero { text-align: center; padding: 10px 0 6px; }
+    .logo {
+      width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 22px;
+      background: var(--surface-alt); border: 1.5px solid var(--primary-bright);
+      display: flex; align-items: center; justify-content: center; font-size: 30px;
+      box-shadow: 0 4px 20px rgba(37, 99, 235, 0.35);
+    }
+    .segmented {
+      display: flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 4px; gap: 4px;
+    }
+    .seg-btn {
+      flex: 1; padding: 10px; border: none; border-radius: 10px; cursor: pointer;
+      background: transparent; color: var(--text-sec); font-weight: 700; font-size: 13px;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+    label.lbl { display: block; font-size: 11px; font-weight: 700; color: var(--text-sec); letter-spacing: 0.6px; margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%; background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text); padding: 11px 13px; font-size: 14px;
+      outline: none; margin-bottom: 12px;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary-bright); }
+    textarea { min-height: 74px; resize: vertical; }
+    .btn {
+      width: 100%; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--primary-bright);
+      background: var(--primary); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.success { background: var(--success); border-color: var(--success); }
+    .btn.danger { background: var(--danger); border-color: var(--danger); }
+    .btn.ghost { background: var(--surface-alt); border-color: var(--border); color: var(--text); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--text-sec); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); border-color: var(--primary-bright); color: #fff; }
+    .att-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .att-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; text-align: center; cursor: pointer; color: var(--text);
+    }
+    .att-card.present { border-color: var(--success); background: var(--success-bg); }
+    .att-card.absent { border-color: var(--danger); background: var(--danger-bg); }
+    .timer-box {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; text-align: center; margin: 12px 0;
+    }
+    .timer-val { font-size: 28px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; margin: 4px 0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px 6px; text-align: center; }
+    .kpi .num { font-size: 18px; font-weight: 800; }
+    .kpi .cap { font-size: 11px; color: var(--text-sec); margin-top: 2px; }
+    .track { height: 8px; background: var(--bg-elev); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .fill { height: 100%; background: var(--primary-bright); border-radius: 999px; transition: width 0.25s; }
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 438px;
+      display: flex; background: var(--bg-elev); border-top: 1px solid var(--border);
+    }
+    .nav-item {
+      flex: 1; padding: 11px 6px; text-align: center; background: transparent; border: none;
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .nav-item.active { color: var(--accent); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 5, 12, 0.84);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 410px; max-height: 88vh; overflow-y: auto; }
+    .err { background: var(--danger-bg); color: var(--danger); padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
+    .note-box { background: var(--info-bg); color: var(--accent); padding: 8px 10px; border-radius: 10px; font-size: 12px; margin-top: 8px; font-weight: 600; }
+    .clickable { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="phone-shell" id="app"></div>
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="card highlight modal" id="modalBody"></div>
+  </div>
+
+  <script>
+    const STORE_KEY = 'studentpulse_app_v1';
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function shiftDate(dateStr, delta) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '--:--';
+      return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function fmtMins(mins) {
+      if (!mins || mins <= 0) return '0m';
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function loadDB() {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) return JSON.parse(raw);
+
+      const today = todayStr();
+      const inTime = new Date(); inTime.setHours(9, 10, 0, 0);
+      const outTime = new Date(); outTime.setHours(16, 45, 0, 0);
+
+      const seed = {
+        users: [
+          { id: 'adm1', role: 'admin', name: 'Dr. Kavya Nair', email: 'admin@studentpulse.edu', password: 'admin123', rollNo: 'ADM-01', department: 'Administration' },
+          { id: 'stu1', role: 'student', name: 'Aarav Sharma', email: 'aarav@studentpulse.edu', password: 'student123', rollNo: 'CS-2401', department: 'Computer Science' },
+          { id: 'stu2', role: 'student', name: 'Diya Patel', email: 'diya@studentpulse.edu', password: 'student123', rollNo: 'CS-2402', department: 'Computer Science' },
+          { id: 'stu3', role: 'student', name: 'Rohan Verma', email: 'rohan@studentpulse.edu', password: 'student123', rollNo: 'AI-2403', department: 'AI & Data Science' },
+          { id: 'stu4', role: 'student', name: 'Meera Iyer', email: 'meera@studentpulse.edu', password: 'student123', rollNo: 'EC-2404', department: 'Electronics' },
+        ],
+        attendance: [
+          { id: 'a1', studentId: 'stu1', date: today, status: 'present', absentReason: '', checkInAt: inTime.toISOString(), checkOutAt: null, totalMinutes: 0 },
+          { id: 'a2', studentId: 'stu2', date: today, status: 'present', absentReason: '', checkInAt: inTime.toISOString(), checkOutAt: outTime.toISOString(), totalMinutes: 455 },
+          { id: 'a3', studentId: 'stu3', date: today, status: 'absent', absentReason: 'Medical appointment', checkInAt: null, checkOutAt: null, totalMinutes: 0 },
+        ],
+        tasks: [
+          { id: 't1', studentId: 'stu1', date: today, title: 'Build attendance check-in module', description: 'Completed UI cards and live timer logic.', category: 'Project', status: 'in_progress', reviewed: false, adminRemark: '' },
+          { id: 't2', studentId: 'stu2', date: today, title: 'Data Structures Lab 4', description: 'Implemented AVL tree rotations and uploaded report.', category: 'Lab', status: 'completed', reviewed: true, adminRemark: 'Well structured lab report!' },
+        ],
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(STORE_KEY, JSON.stringify(db));
+    }
+
+    let state = {
+      user: JSON.parse(localStorage.getItem('sp_active_user') || 'null'),
+      loginRole: 'student',
+      isRegister: false,
+      loginError: '',
+      studentTab: 'today',
+      adminDate: todayStr(),
+      adminFilter: 'all',
+      adminSearch: '',
+    };
+
+    function setSession(user) {
+      state.user = user;
+      if (user) localStorage.setItem('sp_active_user', JSON.stringify(user));
+      else localStorage.removeItem('sp_active_user');
+      render();
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBg').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalBg').classList.remove('open');
+    }
+
+    function renderLogin() {
+      return `
+        <div class="content" style="padding-bottom:24px;">
+          <div class="hero">
+            <div class="logo">⚡</div>
+            <h1 style="font-size:26px;font-weight:800;">StudentPulse</h1>
+            <p class="sub">Attendance, Check-In/Out & Daily Task Tracker</p>
+          </div>
+
+          <div class="segmented">
+            <button class="seg-btn ${state.loginRole === 'student' ? 'active' : ''}" onclick="switchLoginRole('student')">Student Login</button>
+            <button class="seg-btn ${state.loginRole === 'admin' ? 'active' : ''}" onclick="switchLoginRole('admin')">Admin Login</button>
+          </div>
+
+          <div class="card highlight">
+            <h2 style="font-size:17px;margin-bottom:14px;">${state.isRegister ? 'Create Student Account' : (state.loginRole === 'admin' ? 'Admin Portal Sign In' : 'Student Portal Sign In')}</h2>
+            ${state.loginError ? `<div class="err">${esc(state.loginError)}</div>` : ''}
+            <form onsubmit="handleAuth(event)">
+              ${state.isRegister ? `
+                <label class="lbl">FULL NAME</label>
+                <input id="regName" required placeholder="e.g. Aarav Sharma" />
+                <div class="row">
+                  <div style="flex:1"><label class="lbl">ROLL NO</label><input id="regRoll" placeholder="CS-2405" /></div>
+                  <div style="flex:1.2"><label class="lbl">DEPARTMENT</label><input id="regDept" value="Computer Science" /></div>
+                </div>
+              ` : ''}
+              <label class="lbl">EMAIL ADDRESS</label>
+              <input id="authEmail" type="email" required placeholder="${state.loginRole === 'admin' ? 'admin@studentpulse.edu' : 'aarav@studentpulse.edu'}" />
+              <label class="lbl">PASSWORD</label>
+              <input id="authPass" type="password" required placeholder="Enter password" />
+              <button class="btn" type="submit">${state.isRegister ? 'Register & Continue' : 'Sign In'}</button>
+            </form>
+            ${state.loginRole === 'student' ? `
+              <div style="text-align:center;margin-top:12px;">
+                <button class="chip" onclick="toggleRegister()">${state.isRegister ? 'Already registered? Sign In' : 'New student? Create account'}</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="chip-row" style="justify-content:center;">
+            <button class="chip" onclick="fillDemo('student')">⚡ Fill Demo Student</button>
+            <button class="chip" onclick="fillDemo('admin')">🔑 Fill Demo Admin</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchLoginRole(role) {
+      state.loginRole = role;
+      state.loginError = '';
+      if (role === 'admin') state.isRegister = false;
+      render();
+    }
+
+    function toggleRegister() {
+      state.isRegister = !state.isRegister;
+      state.loginError = '';
+      render();
+    }
+
+    function fillDemo(role) {
+      state.loginRole = role;
+      state.isRegister = false;
+      state.loginError = '';
+      render();
+      document.getElementById('authEmail').value = role === 'admin' ? 'admin@studentpulse.edu' : 'aarav@studentpulse.edu';
+      document.getElementById('authPass').value = role === 'admin' ? 'admin123' : 'student123';
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const db = loadDB();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('authPass').value;
+
+      if (state.isRegister) {
+        if (pass.length < 6) { state.loginError = 'Password must be 6+ characters.'; return render(); }
+        if (db.users.some(u => u.email === email)) { state.loginError = 'Email already exists.'; return render(); }
+        const newUser = {
+          id: 'stu_' + Date.now(),
+          role: 'student',
+          name: document.getElementById('regName').value.trim(),
+          rollNo: document.getElementById('regRoll').value.trim() || 'ST-2499',
+          department: document.getElementById('regDept').value.trim() || 'Computer Science',
+          email, password: pass,
+        };
+        db.users.push(newUser);
+        saveDB(db);
+        state.loginError = '';
+        return setSession(newUser);
+      }
+
+      const found = db.users.find(u => u.email === email && u.password === pass);
+      if (!found) { state.loginError = 'Invalid email or password.'; return render(); }
+      if (found.role !== state.loginRole) { state.loginError = `This is a ${found.role} account. Switch login tab.`; return render(); }
+      state.loginError = '';
+      setSession(found);
+    }
+
+    function renderStudent() {
+      const db = loadDB();
+      const today = todayStr();
+      const att = db.attendance.find(a => a.studentId === state.user.id && a.date === today);
+      const tasks = db.tasks.filter(t => t.studentId === state.user.id && t.date === today);
+      const logs = db.attendance.filter(a => a.studentId === state.user.id).sort((a, b) => b.date.localeCompare(a.date));
+      const presentCount = logs.filter(l => l.status === 'present').length;
+      const absentCount = logs.filter(l => l.status === 'absent').length;
+
+      const isCheckedIn = Boolean(att && att.checkInAt && !att.checkOutAt);
+      const isCheckedOut = Boolean(att && att.checkOutAt);
+      const statusBadge = att?.status === 'present' ? '<span class="badge b-success">✓ Present</span>'
+        : att?.status === 'absent' ? '<span class="badge b-danger">✕ Absent</span>'
+        : '<span class="badge b-muted">Not Marked</span>';
+
+      return `
+        <div class="topbar">
+          <div>
+            <h1>Welcome, ${esc(state.user.name.split(' ')[0])}</h1>
+            <div class="sub">${esc(state.user.rollNo)} • ${esc(state.user.department)}</div>
+          </div>
+          <button class="icon-btn" title="Logout" onclick="setSession(null)">⏻</button>
+        </div>
+
+        <div class="content">
+          ${state.studentTab === 'today' ? `
+            <div class="card highlight">
+              <div class="between" style="margin-bottom:14px;">
+                <div>
+                  <div style="color:var(--accent);font-size:12px;font-weight:700;">${today}</div>
+                  <div id="liveClock" style="font-size:26px;font-weight:800;">${new Date().toLocaleTimeString()}</div>
+                </div>
+                ${statusBadge}
+              </div>
+              <label class="lbl">DAILY ATTENDANCE</label>
+              <div class="att-grid">
+                <button class="att-card ${att?.status === 'present' ? 'present' : ''}" onclick="markPresent()">
+                  <div style="font-size:22px;">✅</div>
+                  <div style="font-weight:700;margin-top:4px;">Present</div>
+                  <div class="sub">Mark in attendance</div>
+                </button>
+                <button class="att-card ${att?.status === 'absent' ? 'absent' : ''}" onclick="openAbsentModal()">
+                  <div style="font-size:22px;">🚫</div>
+                  <div style="font-weight:700;margin-top:4px;">Absent</div>
+                  <div class="sub">Log leave / reason</div>
+                </button>
+              </div>
+              ${att?.status === 'absent' && att.absentReason ? `<div class="err" style="margin-top:10px;margin-bottom:0;">Reason: ${esc(att.absentReason)}</div>` : ''}
+            </div>
+
+            <div class="card">
+              <div class="between">
+                <strong style="font-size:15px;">Check-In & Check-Out</strong>
+                <span class="badge ${isCheckedOut ? 'b-info' : isCheckedIn ? 'b-success' : 'b-muted'}">${isCheckedOut ? fmtMins(att.totalMinutes) : isCheckedIn ? 'Active Shift' : 'Idle'}</span>
+              </div>
+              <div class="timer-box">
+                <div class="lbl" style="margin-bottom:0;">${isCheckedIn ? 'ELAPSED SESSION' : isCheckedOut ? 'TOTAL TIME LOGGED' : 'READY TO START'}</div>
+                <div class="timer-val" id="shiftTimer">${isCheckedOut ? fmtMins(att.totalMinutes) : '00:00:00'}</div>
+                <div class="sub">In: ${fmtTime(att?.checkInAt)} &nbsp;•&nbsp; Out: ${fmtTime(att?.checkOutAt)}</div>
+              </div>
+              <div class="row">
+                <button class="btn" ${(att?.checkInAt || att?.status === 'absent') ? 'disabled' : ''} onclick="doCheckIn()">${att?.checkInAt ? 'Checked In' : 'Check In'}</button>
+                <button class="btn ${isCheckedIn ? 'danger' : 'ghost'}" ${!isCheckedIn ? 'disabled' : ''} onclick="doCheckOut()">${isCheckedOut ? 'Checked Out' : 'Check Out'}</button>
+              </div>
+            </div>
+
+            <div class="between">
+              <div><strong style="font-size:15px;">Daily Task Updates</strong><div class="sub">${tasks.length} logged today (tap badge to cycle status)</div></div>
+              <button class="btn" style="width:auto;padding:9px 14px;" onclick="openTaskModal()">+ Add Update</button>
+            </div>
+
+            ${tasks.length === 0 ? `
+              <div class="card" style="text-align:center;padding:24px;">
+                <div style="font-weight:700;">No daily tasks posted yet</div>
+                <div class="sub" style="margin-top:4px;">Post your daily task update so Admin can review it.</div>
+              </div>
+            ` : tasks.map(t => {
+              const bClass = t.status === 'completed' ? 'b-success' : t.status === 'blocked' ? 'b-danger' : 'b-warning';
+              const bText = t.status === 'completed' ? 'Completed' : t.status === 'blocked' ? 'Blocked' : 'In Progress';
+              return `
+                <div class="card">
+                  <div class="between" style="margin-bottom:8px;">
+                    <span class="chip">${esc(t.category)}</span>
+                    <div class="row" style="gap:8px;">
+                      <button class="badge ${bClass} clickable" onclick="cycleTask('${t.id}')">${bText}</button>
+                      <button class="icon-btn" style="width:30px;height:30px;font-size:13px;" onclick="deleteTask('${t.id}')">🗑</button>
+                    </div>
+                  </div>
+                  <div style="font-weight:700;font-size:15px;">${esc(t.title)}</div>
+                  ${t.description ? `<div class="sub" style="margin-top:4px;font-size:13px;">${esc(t.description)}</div>` : ''}
+                  ${(t.reviewed || t.adminRemark) ? `<div class="note-box">✓ Admin${t.reviewed ? ' Reviewed' : ''}: ${esc(t.adminRemark || 'Acknowledged')}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          ` : `
+            <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+              <div class="kpi"><div class="num" style="color:var(--success);">${presentCount}</div><div class="cap">Days Present</div></div>
+              <div class="kpi"><div class="num" style="color:var(--danger);">${absentCount}</div><div class="cap">Days Absent</div></div>
+            </div>
+            <strong style="font-size:15px;">Attendance Logs</strong>
+            ${logs.map(l => `
+              <div class="card">
+                <div class="between">
+                  <strong>${l.date}</strong>
+                  <span class="badge ${l.status === 'present' ? 'b-success' : 'b-danger'}">${l.status.toUpperCase()}</span>
+                </div>
+                <div class="sub" style="margin-top:6px;">
+                  ${l.status === 'present' ? `In: ${fmtTime(l.checkInAt)} • Out: ${fmtTime(l.checkOutAt)} • Duration: ${fmtMins(l.totalMinutes)}` : `Reason: ${esc(l.absentReason || 'Not specified')}`}
+                </div>
+              </div>
+            `).join('') || '<div class="card sub">No logs yet.</div>'}
+          `}
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-item ${state.studentTab === 'today' ? 'active' : ''}" onclick="state.studentTab='today';render()">📅 Today</button>
+          <button class="nav-item ${state.studentTab === 'history' ? 'active' : ''}" onclick="state.studentTab='history';render()">📊 History</button>
+        </div>
+      `;
+    }
+
+    function markPresent() {
+      const db = loadDB(), today = todayStr();
+      let att = db.attendance.find(a => a.studentId === state.user.id && a.date === today);
+      if (!att) {
+        att = { id: 'a_' + Date.now(), studentId: state.user.id, date: today, status: 'present', absentReason: '', checkInAt: null, checkOutAt: null, totalMinutes: 0 };
+        db.attendance.push(att);
+      } else {
+        att.status = 'present'; att.absentReason = '';
+      }
+      saveDB(db); render();
+    }
+
+    function openAbsentModal() {
+      const db = loadDB(), att = db.attendance.find(a => a.studentId === state.user.id && a.date === todayStr());
+      if (att && att.checkInAt) return alert('Already checked in today; cannot mark absent.');
+      openModal(`
+        <h3 style="margin-bottom:8px;">Mark Absent</h3>
+        <p class="sub" style="margin-bottom:12px;">Optionally enter a reason for the Admin.</p>
+        <label class="lbl">REASON (OPTIONAL)</label>
+        <textarea id="absReason" placeholder="e.g. Medical leave, family function..."></textarea>
+        <div class="row">
+          <button class="btn danger" onclick="confirmAbsent()">Confirm Absent</button>
+          <button class="btn ghost" onclick="closeModal()">Cancel</button>
+        </div>
+      `);
+    }
+
+    function confirmAbsent() {
+      const db = loadDB(), today = todayStr();
+      const reason = document.getElementById('absReason').value.trim();
+      let att = db.attendance.find(a => a.studentId === state.user.id && a.date === today);
+      if (!att) {
+        db.attendance.push({ id: 'a_' + Date.now(), studentId: state.user.id, date: today, status: 'absent', absentReason: reason, checkInAt: null, checkOutAt: null, totalMinutes: 0 });
+      } else {
+        att.status = 'absent'; att.absentReason = reason;
+      }
+      saveDB(db); closeModal(); render();
+    }
+
+    function doCheckIn() {
+      const db = loadDB(), today = todayStr();
+      let att = db.attendance.find(a => a.studentId === state.user.id && a.date === today);
+      if (att?.status === 'absent') return alert('Switch to Present before checking in.');
+      if (att?.checkInAt) return alert('Already checked in today.');
+      const now = new Date().toISOString();
+      if (!att) {
+        db.attendance.push({ id: 'a_' + Date.now(), studentId: state.user.id, date: today, status: 'present', absentReason: '', checkInAt: now, checkOutAt: null, totalMinutes: 0 });
+      } else {
+        att.status = 'present'; att.checkInAt = now;
+      }
+      saveDB(db); render();
+    }
+
+    function doCheckOut() {
+      const db = loadDB(), att = db.attendance.find(a => a.studentId === state.user.id && a.date === todayStr());
+      if (!att || !att.checkInAt) return alert('Check in first.');
+      if (att.checkOutAt) return alert('Already checked out.');
+      const now = new Date();
+      att.checkOutAt = now.toISOString();
+      att.totalMinutes = Math.max(1, Math.round((now.getTime() - new Date(att.checkInAt).getTime()) / 60000));
+      saveDB(db); render();
+    }
+
+    function openTaskModal() {
+      openModal(`
+        <div class="between" style="margin-bottom:10px;">
+          <h3>New Daily Task Update</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <label class="lbl">TASK TITLE</label>
+        <input id="tTitle" placeholder="e.g. Finished database schema" />
+        <label class="lbl">PROGRESS NOTES</label>
+        <textarea id="tDesc" placeholder="What did you complete or block on?"></textarea>
+        <div class="row">
+          <div style="flex:1">
+            <label class="lbl">CATEGORY</label>
+            <select id="tCat"><option>Project</option><option>Study</option><option>Lab</option><option>Assignment</option></select>
+          </div>
+          <div style="flex:1">
+            <label class="lbl">STATUS</label>
+            <select id="tStat"><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="blocked">Blocked</option></select>
+          </div>
+        </div>
+        <button class="btn" onclick="saveTask()">Post Daily Update</button>
+      `);
+    }
+
+    function saveTask() {
+      const title = document.getElementById('tTitle').value.trim();
+      if (!title) return alert('Task title is required.');
+      const db = loadDB();
+      db.tasks.unshift({
+        id: 't_' + Date.now(),
+        studentId: state.user.id,
+        date: todayStr(),
+        title,
+        description: document.getElementById('tDesc').value.trim(),
+        category: document.getElementById('tCat').value,
+        status: document.getElementById('tStat').value,
+        reviewed: false,
+        adminRemark: '',
+      });
+      saveDB(db); closeModal(); render();
+    }
+
+    function cycleTask(id) {
+      const db = loadDB(), t = db.tasks.find(x => x.id === id);
+      if (!t) return;
+      const next = { in_progress: 'completed', completed: 'blocked', blocked: 'in_progress' };
+      t.status = next[t.status] || 'completed';
+      saveDB(db); render();
+    }
+
+    function deleteTask(id) {
+      const db = loadDB();
+      db.tasks = db.tasks.filter(x => x.id !== id);
+      saveDB(db); render();
+    }
+
+    function renderAdmin() {
+      const db = loadDB();
+      const students = db.users.filter(u => u.role === 'student');
+      const attToday = db.attendance.filter(a => a.date === state.adminDate);
+      const tasksToday = db.tasks.filter(t => t.date === state.adminDate);
+
+      const enriched = students.map(s => ({
+        student: s,
+        att: attToday.find(a => a.studentId === s.id) || null,
+        tasks: tasksToday.filter(t => t.studentId === s.id),
+      }));
+
+      const present = enriched.filter(i => i.att?.status === 'present').length;
+      const absent = enriched.filter(i => i.att?.status === 'absent').length;
+      const active = enriched.filter(i => i.att?.checkInAt && !i.att?.checkOutAt).length;
+      const pct = students.length ? Math.round((present / students.length) * 100) : 0;
+
+      const q = state.adminSearch.trim().toLowerCase();
+      const filtered = enriched.filter(({ student, att }) => {
+        if (q && !`${student.name} ${student.rollNo} ${student.department}`.toLowerCase().includes(q)) return false;
+        if (state.adminFilter === 'present') return att?.status === 'present';
+        if (state.adminFilter === 'absent') return att?.status === 'absent';
+        if (state.adminFilter === 'checked_in') return Boolean(att?.checkInAt && !att?.checkOutAt);
+        if (state.adminFilter === 'unmarked') return !att;
+        return true;
+      });
+
+      return `
+        <div class="topbar">
+          <div>
+            <h1>Admin Control</h1>
+            <div class="sub">${esc(state.user.name)} • Live Student Monitor</div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <button class="icon-btn" title="Copy Report" onclick="copyReport()">📋</button>
+            <button class="icon-btn" title="Add Student" onclick="openAddStudentModal()">➕</button>
+            <button class="icon-btn" title="Logout" onclick="setSession(null)">⏻</button>
+          </div>
+        </div>
+
+        <div class="content" style="padding-bottom:28px;">
+          <div class="card between" style="padding:10px 14px;">
+            <button class="icon-btn" onclick="state.adminDate=shiftDate(state.adminDate,-1);render()">◀</button>
+            <div style="text-align:center;">
+              <div style="font-weight:700;">${state.adminDate}</div>
+              <div class="sub">${state.adminDate === todayStr() ? 'Today' : 'Historical Log'}</div>
+            </div>
+            <button class="icon-btn" onclick="state.adminDate=shiftDate(state.adminDate,1);render()">▶</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="num">${present}/${students.length}</div><div class="cap">Present</div></div>
+            <div class="kpi"><div class="num" style="color:var(--danger);">${absent}</div><div class="cap">Absent</div></div>
+            <div class="kpi"><div class="num" style="color:var(--success);">${active}</div><div class="cap">Active</div></div>
+            <div class="kpi"><div class="num" style="color:var(--accent);">${tasksToday.length}</div><div class="cap">Updates</div></div>
+          </div>
+
+          <div class="card">
+            <div class="between"><strong style="font-size:13px;">Daily Attendance Rate</strong><strong style="color:var(--accent);">${pct}%</strong></div>
+            <div class="track"><div class="fill" style="width:${pct}%;"></div></div>
+          </div>
+
+          <input style="margin-bottom:0;" placeholder="🔍 Search student name, roll no, or dept..." value="${esc(state.adminSearch)}" oninput="state.adminSearch=this.value;renderPreserveSearch(this)" />
+
+          <div class="chip-row">
+            ${[['all','All'],['present','Present'],['absent','Absent'],['checked_in','Checked-In'],['unmarked','Unmarked']].map(([k, lbl]) => `
+              <button class="chip ${state.adminFilter === k ? 'active' : ''}" onclick="state.adminFilter='${k}';render()">${lbl}</button>
+            `).join('')}
+          </div>
+
+          ${filtered.map(({ student, att, tasks }) => {
+            const done = tasks.filter(t => t.status === 'completed').length;
+            const badge = att?.status === 'present' ? '<span class="badge b-success">Present</span>'
+              : att?.status === 'absent' ? '<span class="badge b-danger">Absent</span>'
+              : '<span class="badge b-muted">Unmarked</span>';
+            const timing = att?.status === 'present'
+              ? `In: ${fmtTime(att.checkInAt)} • Out: ${fmtTime(att.checkOutAt)}${att.totalMinutes ? ` (${fmtMins(att.totalMinutes)})` : ''}`
+              : att?.status === 'absent' ? `Reason: ${esc(att.absentReason || 'Not provided')}` : 'No check-in logged yet';
+
+            return `
+              <div class="card clickable" onclick="openStudentDetail('${student.id}')">
+                <div class="between">
+                  <div>
+                    <div style="font-weight:700;font-size:15px;">${esc(student.name)}</div>
+                    <div class="sub">${esc(student.rollNo)} • ${esc(student.department)}</div>
+                  </div>
+                  ${badge}
+                </div>
+                <div class="sub" style="margin-top:8px;${att?.status==='absent'?'color:var(--danger);':''}">${timing}</div>
+                <div class="between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;">
+                  <span>📝 ${tasks.length === 0 ? 'No task updates' : `${tasks.length} task update(s) • ${done} completed`}</span>
+                  <span>›</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openStudentDetail(studentId) {
+      const db = loadDB();
+      const s = db.users.find(u => u.id === studentId);
+      const att = db.attendance.find(a => a.studentId === studentId && a.date === state.adminDate);
+      const tasks = db.tasks.filter(t => t.studentId === studentId && t.date === state.adminDate);
+
+      openModal(`
+        <div class="between" style="margin-bottom:12px;">
+          <div>
+            <h3>${esc(s.name)}</h3>
+            <div class="sub">${esc(s.rollNo)} • ${esc(s.department)}</div>
+          </div>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="card" style="background:var(--bg-elev);margin-bottom:12px;">
+          <label class="lbl">ATTENDANCE (${state.adminDate})</label>
+          <div>Status: <strong>${(att?.status || 'unmarked').toUpperCase()}</strong></div>
+          ${att?.status === 'present' ? `<div class="sub" style="margin-top:4px;">In: ${fmtTime(att.checkInAt)} | Out: ${fmtTime(att.checkOutAt)} (${fmtMins(att.totalMinutes)})</div>` : ''}
+          ${att?.absentReason ? `<div class="sub" style="margin-top:4px;">Reason: ${esc(att.absentReason)}</div>` : ''}
+        </div>
+        <label class="lbl">DAILY TASK UPDATES</label>
+        ${tasks.length === 0 ? '<div class="sub">No tasks submitted for this date.</div>' : tasks.map(t => `
+          <div class="card" style="background:var(--bg-elev);margin-bottom:10px;">
+            <div class="between" style="margin-bottom:6px;">
+              <strong>${esc(t.title)}</strong>
+              <span class="badge ${t.status==='completed'?'b-success':t.status==='blocked'?'b-danger':'b-warning'}">${t.status.replace('_',' ')}</span>
+            </div>
+            ${t.description ? `<div class="sub" style="margin-bottom:8px;">${esc(t.description)}</div>` : ''}
+            <label class="lbl">${t.reviewed ? 'REVIEWED • REMARK' : 'ADMIN REMARK'}</label>
+            <input id="rem_${t.id}" value="${esc(t.adminRemark || '')}" placeholder="Write feedback..." />
+            <button class="btn ${t.reviewed ? 'ghost' : ''}" onclick="reviewTask('${t.id}','${s.id}')">${t.reviewed ? 'Update Review' : 'Mark Reviewed'}</button>
+          </div>
+        `).join('')}
+      `);
+    }
+
+    function reviewTask(taskId, studentId) {
+      const db = loadDB();
+      const t = db.tasks.find(x => x.id === taskId);
+      if (t) {
+        t.reviewed = true;
+        t.adminRemark = document.getElementById('rem_' + taskId).value.trim();
+        saveDB(db);
+      }
+      openStudentDetail(studentId);
+      render();
+    }
+
+    function openAddStudentModal() {
+      openModal(`
+        <div class="between" style="margin-bottom:10px;">
+          <h3>Add New Student</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <label class="lbl">FULL NAME</label><input id="nName" placeholder="e.g. Priya Menon" />
+        <div class="row">
+          <div style="flex:1"><label class="lbl">ROLL NO</label><input id="nRoll" placeholder="CS-2408" /></div>
+          <div style="flex:1.2"><label class="lbl">DEPARTMENT</label><input id="nDept" value="Computer Science" /></div>
+        </div>
+        <label class="lbl">EMAIL</label><input id="nEmail" type="email" placeholder="priya@studentpulse.edu" />
+        <label class="lbl">PASSWORD</label><input id="nPass" type="password" placeholder="6+ characters" />
+        <button class="btn" onclick="createStudent()">Create Student Account</button>
+      `);
+    }
+
+    function createStudent() {
+      const name = document.getElementById('nName').value.trim();
+      const email = document.getElementById('nEmail').value.trim().toLowerCase();
+      const password = document.getElementById('nPass').value;
+      if (!name || !email || password.length < 6) return alert('Enter name, email, and 6+ char password.');
+      const db = loadDB();
+      if (db.users.some(u => u.email === email)) return alert('Email already exists.');
+      db.users.push({
+        id: 'stu_' + Date.now(), role: 'student', name, email, password,
+        rollNo: document.getElementById('nRoll').value.trim() || 'ST-2499',
+        department: document.getElementById('nDept').value.trim() || 'Computer Science',
+      });
+      saveDB(db); closeModal(); render();
+    }
+
+    function copyReport() {
+      const db = loadDB();
+      const students = db.users.filter(u => u.role === 'student');
+      const attToday = db.attendance.filter(a => a.date === state.adminDate);
+      const tasksToday = db.tasks.filter(t => t.date === state.adminDate);
+      const lines = [`StudentPulse Report (${state.adminDate})`, ...students.map(s => {
+        const a = attToday.find(x => x.studentId === s.id);
+        const ts = tasksToday.filter(x => x.studentId === s.id);
+        return `• ${s.name} (${s.rollNo}): ${(a?.status || 'unmarked').toUpperCase()} — ${ts.length} task(s)`;
+      })];
+      navigator.clipboard?.writeText(lines.join('\n'));
+      alert(lines.join('\n'));
+    }
+
+    function renderPreserveSearch(inputEl) {
+      const pos = inputEl.selectionStart;
+      render();
+      const next = document.querySelector('input[placeholder*="Search"]');
+      if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      if (!state.user) root.innerHTML = renderLogin();
+      else if (state.user.role === 'admin') root.innerHTML = renderAdmin();
+      else root.innerHTML = renderStudent();
+    }
+
+    setInterval(() => {
+      const clock = document.getElementById('liveClock');
+      if (clock) clock.textContent = new Date().toLocaleTimeString();
+      const timer = document.getElementById('shiftTimer');
+      if (timer && state.user?.role === 'student') {
+        const db = loadDB();
+        const att = db.attendance.find(a => a.studentId === state.user.id && a.date === todayStr());
+        if (att?.checkInAt && !att?.checkOutAt) {
+          const sec = Math.max(0, Math.floor((Date.now() - new Date(att.checkInAt).getTime()) / 1000));
+          const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+          const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          timer.textContent = `${h}:${m}:${s}`;
+        }
+      }
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
